@@ -206,7 +206,12 @@ def map_backend_to_frontend(res, llm_report):
     dupont_at = dupont.get("asset_turnover", 0.0)
     dupont_em = dupont.get("equity_multiplier", 0.0)
     dupont_driver = dupont.get("primary_driver", "Stable")
-    dupont_flag = "good" if dupont_roe >= 0.15 else ("neutral" if dupont_roe >= 0.08 else "warn")
+    if dupont_roe is None:
+        dupont_flag = "warn"
+        dupont_result = "Not meaningful (Negative equity)"
+    else:
+        dupont_flag = "good" if dupont_roe >= 0.15 else ("neutral" if dupont_roe >= 0.08 else "warn")
+        dupont_result = f"{dupont_roe:.1%} ({dupont_driver})"
 
     # 4. Cash Quality
     cash_qual = res.get("cash_quality") or {}
@@ -214,6 +219,12 @@ def map_backend_to_frontend(res, llm_report):
     fcf = cash_qual.get("free_cash_flow", 0.0)
     cash_conv = cash_qual.get("cash_conversion_ratio", 0.0)
     fcf_conv = cash_qual.get("fcf_conversion_ratio", 0.0)
+    if fcf_conv is not None:
+        cash_result = f"{cash_qual_rating} (FCF Conversion {fcf_conv:.0%})"
+    elif fcf < 0:
+        cash_result = f"{cash_qual_rating} (Negative free cash flow)"
+    else:
+        cash_result = cash_qual_rating
     cash_flag = "good" if cash_qual_rating == "Strong" else ("neutral" if cash_qual_rating in ["Moderate", "Watch"] else "warn")
 
     # 5. ROIC vs WACC
@@ -263,6 +274,8 @@ def map_backend_to_frontend(res, llm_report):
     else:
         # Identify divergence driver
         drivers = []
+        if dupont and dupont_roe is None:
+            drivers.append("negative shareholder equity")
         if dupont_driver == "Leverage-Driven" or (dupont_em and dupont_em > 4.0):
             drivers.append("high financial leverage")
         if cash_flag == "warn" or (fcf_conv is not None and fcf_conv < 0.5):
@@ -272,7 +285,7 @@ def map_backend_to_frontend(res, llm_report):
         if not drivers:
             drivers.append("differing sensitivity to balance sheet ratios")
 
-        driver_str = " and ".join(drivers)
+        driver_str = " and ".join([", ".join(drivers[:-1]), drivers[-1]] if len(drivers) > 1 else drivers)
         explanation = (
             f"Divergence detected: {gap_points}-point gap between rule-based confidence ({composite_confidence}%) "
             f"and trained model confidence ({model_conf}%). The signals differ primarily due to {driver_str}. "
@@ -288,9 +301,9 @@ def map_backend_to_frontend(res, llm_report):
     metrics = [
         {"name": "Piotroski F-Score", "result": f"{piotroski_score} / 9 ({piotroski_class})", "flag": piotroski_flag},
         {"name": "Altman Z-Score", "result": f"{altman_z:.2f} ({altman_class})", "flag": altman_flag},
-        {"name": "DuPont ROE", "result": f"{dupont_roe:.1%} ({dupont_driver})", "flag": dupont_flag},
+        {"name": "DuPont ROE", "result": dupont_result, "flag": dupont_flag},
         {"name": "ROIC vs WACC", "result": f"ROIC {roic:.1%} vs WACC {wacc:.1%} (Spread {spread:+.1%})", "flag": roic_flag},
-        {"name": "Cash Quality", "result": f"{cash_qual_rating} (FCF Conversion {fcf_conv:.0%})" if fcf_conv is not None else f"{cash_qual_rating}", "flag": cash_flag},
+        {"name": "Cash Quality", "result": cash_result, "flag": cash_flag},
         {"name": "Beneish M-Score", "result": f"{beneish_m:.2f} ({beneish_interp})", "flag": beneish_flag}
     ]
 

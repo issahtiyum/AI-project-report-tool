@@ -152,7 +152,7 @@
     <p class="font-medium text-ink">Compared with the year before (FY{{ raw_dupont.trend.previous_year }})</p>
     <div class="flex items-center justify-between text-ink-soft pt-1">
       <span>ROE that year: {{ "%.1f%%"|format(raw_dupont.trend.previous_roe * 100) }}</span>
-      <span class="font-medium {% if raw_dupont.trend.roe_change >= 0 %}text-agree{% else %}text-diverge{% endif %}">
+      <span class="font-medium {% if raw_dupont.trend.roe_change is not none and raw_dupont.trend.roe_change >= 0 %}text-agree{% else %}text-diverge{% endif %}">
         Change: {{ "%+.1f%%"|format(raw_dupont.trend.roe_change * 100) if raw_dupont.trend.roe_change is not none else 'N/A' }}
       </span>
     </div>

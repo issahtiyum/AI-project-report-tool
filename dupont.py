@@ -130,7 +130,8 @@ def calculate_dupont(ticker, target_year):
     profit_margin = net_income / revenue
     asset_turnover = revenue / total_assets
     equity_multiplier = total_assets / total_equity
-    roe = profit_margin * asset_turnover * equity_multiplier
+    # With negative equity the ratio means nothing: a loss divided by negative equity looks like a gain
+    roe = profit_margin * asset_turnover * equity_multiplier if total_equity > 0 else None
 
     # Compare with previous year if available
     trend = {}
@@ -139,7 +140,7 @@ def calculate_dupont(ticker, target_year):
         prev_pm = previous["net_income"] / previous["total_revenue"] if previous["total_revenue"] != 0 else np.nan
         prev_at = previous["total_revenue"] / previous["total_assets"] if previous["total_assets"] != 0 else np.nan
         prev_em = previous["total_assets"] / previous["total_equity"] if previous["total_equity"] != 0 else np.nan
-        prev_roe = prev_pm * prev_at * prev_em if not (np.isnan(prev_pm) or np.isnan(prev_at) or np.isnan(prev_em)) else np.nan
+        prev_roe = prev_pm * prev_at * prev_em if prev_em > 0 and not (np.isnan(prev_pm) or np.isnan(prev_at)) else None
 
         trend = {
             "previous_year": int(previous["year"]),
@@ -147,11 +148,11 @@ def calculate_dupont(ticker, target_year):
             "previous_asset_turnover": prev_at,
             "previous_equity_multiplier": prev_em,
             "previous_roe": prev_roe,
-            "roe_change": roe - prev_roe if not np.isnan(prev_roe) else None
+            "roe_change": roe - prev_roe if roe is not None and prev_roe is not None else None
         }
 
         # Detect primary return driver
-        if not np.isnan(prev_em) and prev_em > 0:
+        if roe is not None and prev_em > 0:
             em_pct_change = (equity_multiplier - prev_em) / prev_em
             pm_pct_change = (profit_margin - prev_pm) / abs(prev_pm) if prev_pm != 0 else 0
             at_pct_change = (asset_turnover - prev_at) / prev_at if prev_at != 0 else 0
@@ -164,7 +165,10 @@ def calculate_dupont(ticker, target_year):
                 driver = "Stable Operating Base"
 
     # Evaluation / Classification
-    if roe >= 0.20:
+    if roe is None:
+        driver = "Not meaningful"
+        classification = "Negative Equity"
+    elif roe >= 0.20:
         classification = "High Quality / Strong Return"
     elif roe >= 0.10:
         classification = "Moderate Return"

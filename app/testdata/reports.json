@@ -1610,7 +1610,7 @@
       "generated_at": "Dec 24, 2026",
       "business_overview": "AMC Entertainment Holdings, Inc. engages in the theatrical exhibition business in the United States and internationally. It owns, operates, or has interests in theatres. The company was founded in 1920 and is headquartered in Leawood, Kansas.",
       "rule_based": {
-        "composite_confidence": 51,
+        "composite_confidence": 33,
         "confidence_label": "Low",
         "metrics": [
           {
@@ -1625,8 +1625,8 @@
           },
           {
             "name": "DuPont ROE",
-            "result": "33.4% (Balanced)",
-            "flag": "good"
+            "result": "Not meaningful (Negative equity)",
+            "flag": "warn"
           },
           {
             "name": "ROIC vs WACC",
@@ -1635,8 +1635,8 @@
           },
           {
             "name": "Cash Quality",
-            "result": "Watch (FCF Conversion 58%)",
-            "flag": "neutral"
+            "result": "Weak (Negative free cash flow)",
+            "flag": "warn"
           },
           {
             "name": "Beneish M-Score",
@@ -1652,8 +1652,8 @@
       },
       "agreement": {
         "status": "divergence",
-        "gap_points": 29,
-        "explanation": "Divergence detected: 29-point gap between rule-based confidence (51%) and trained model confidence (80%). The signals differ primarily due to spread pressure below cost of capital. Analyst review is recommended.",
+        "gap_points": 47,
+        "explanation": "Divergence detected: 47-point gap between rule-based confidence (33%) and trained model confidence (80%). The signals differ primarily due to negative shareholder equity, cash conversion divergence and spread pressure below cost of capital. Analyst review is recommended.",
         "next_step": "Perform line-item cash flow and debt covenant audit."
       },
       "valuation_standing": "ROIC spread (-13.93%) and return metrics indicate standing.",
@@ -1932,16 +1932,16 @@
           "profit_margin": -0.13042133267338984,
           "asset_turnover": 0.604766893661603,
           "equity_multiplier": -4.2314756174794175,
-          "roe": 0.33375554148195063,
-          "primary_driver": "Balanced",
-          "classification": "High Quality / Strong Return",
+          "roe": null,
+          "primary_driver": "Not meaningful",
+          "classification": "Negative Equity",
           "trend": {
             "previous_year": 2024,
             "previous_profit_margin": -0.07603726386612611,
             "previous_asset_turnover": 0.5622552288572294,
             "previous_equity_multiplier": -4.684748650951434,
-            "previous_roe": 0.20028401022436804,
-            "roe_change": 0.1334715312575826
+            "previous_roe": null,
+            "roe_change": null
           }
         },
         "cash_quality": {
@@ -1953,11 +1953,11 @@
           "operating_cash_flow": -119800000.0,
           "capital_expenditure": 246100000.0,
           "free_cash_flow": -365900000.0,
-          "cash_conversion_ratio": 0.1894370651486401,
-          "fcf_conversion_ratio": 0.5785895003162556,
+          "cash_conversion_ratio": null,
+          "fcf_conversion_ratio": null,
           "fcf_trend": "Declining",
-          "conversion_level": "Moderate",
-          "overall_cash_quality": "Watch"
+          "conversion_level": "Weak",
+          "overall_cash_quality": "Weak"
         },
         "roic_wacc": {
           "ticker": "AMC",
