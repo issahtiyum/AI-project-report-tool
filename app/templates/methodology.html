@@ -6,23 +6,23 @@
 <div class="max-w-4xl mx-auto space-y-10 py-4">
   <!-- Page Header -->
   <div>
-    <h1 class="text-3xl font-extrabold text-ink tracking-tight">Methodology and System Architecture</h1>
-    <p class="text-ink-soft text-sm mt-2 leading-relaxed">
-      Detailed technical description of our hybrid analysis engine — combining 6 classical deterministic financial screening modules, an independently trained supervised ML distress classifier, {% if ai_enabled %}a composite confidence comparison layer, and a strictly constrained LLM narrative synthesis{% else %}and a composite confidence comparison layer{% endif %}.
+    <h1 class="text-4xl font-medium tracking-tight text-ink">How the two opinions are made</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
+      Every company is judged twice: by six established accounting tests, and by a model trained separately on past bankruptcies. We then measure how far apart the two are{% if ai_enabled %}, and a language model writes up the result{% endif %}.
     </p>
   </div>
 
   <!-- Section 1: Supervised ML Distress Classifier -->
   <section class="panel p-6 space-y-4">
-    <span class="eyebrow text-accent font-semibold">1. Supervised ML Distress Classifier</span>
-    <h2 class="text-xl font-bold text-ink">Calibrated Random Forest Ensemble</h2>
+    <span class="label">Opinion one</span>
+    <h2 class="text-2xl font-medium text-ink">The bankruptcy model</h2>
     <p class="text-sm text-ink-soft leading-relaxed">
-      Our predictive distress model is a <strong>Calibrated Random Forest Classifier</strong> trained on historical corporate filing outcomes. The model operates with <strong>class-weighted balancing</strong> to account for the empirical ~3.9% bankruptcy rate in public filings, outputting true posterior probabilities of distress ($P(\text{distress})$).
+      The model is a <strong>Calibrated Random Forest Classifier</strong> trained on historical corporate filing outcomes. The model operates with <strong>class-weighted balancing</strong> because only 7.9% of its training records are bankruptcies, and it outputs a probability of distress.
     </p>
     <div class="bg-panel-2 border border-border p-4 rounded-lg text-sm text-ink-soft space-y-2">
-      <p class="font-semibold text-ink">Model Specifications & Design Rules:</p>
-      <ul class="list-disc list-inside space-y-1 text-xs">
-        <li><strong>Independent Outcome Labels</strong>: Strictly trained on real historical corporate outcomes — never trained on Altman or Piotroski scores.</li>
+      <p class="font-medium text-ink">How it was trained</p>
+      <ul class="list-disc pl-5 space-y-1 text-sm">
+        <li><strong>Independent Outcome Labels</strong>: Strictly trained on real historical corporate outcomes, never trained on Altman or Piotroski scores.</li>
         <li><strong>Balanced Weighting</strong>: Addresses severe class imbalance via balanced sample weights rather than synthetic resampling.</li>
         <li><strong>Probability Calibration</strong>: Calibrated via sigmoid/isotonic regression to ensure probabilistic outputs are well-calibrated confidence estimates.</li>
       </ul>
@@ -31,18 +31,19 @@
 
   <!-- Section 2: Deterministic Rule-Based Models -->
   <section class="panel p-6 space-y-8">
-    <span class="eyebrow text-accent font-semibold">2. Comprehensive Rule-Based Fundamental Suite (6 Pillars)</span>
+    <span class="label">Opinion two</span>
+    <h2 class="text-2xl font-medium text-ink">The six accounting tests</h2>
     
     <!-- DuPont Analysis -->
     <div class="space-y-3">
-      <h3 class="text-lg font-bold text-ink">1. DuPont 3-Step Analysis (ROE Decomposition)</h3>
+      <h3 class="text-lg font-medium text-ink">DuPont return on equity</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         Dissects Return on Equity into three operational drivers to identify whether returns stem from genuine operational margins, efficient asset utilization, or financial engineering/leverage:
       </p>
-      <div class="bg-panel-2 border border-border p-3.5 rounded-lg text-center font-mono text-sm text-accent my-2">
+      <div class="bg-panel-2 border border-border p-4 rounded-lg text-center font-mono text-sm text-ink my-2">
         ROE = Net Profit Margin &times; Asset Turnover &times; Equity Multiplier
       </div>
-      <div class="text-xs text-ink-soft space-y-1 pl-4 list-disc list-inside">
+      <div class="text-sm text-ink-soft space-y-1 ">
         <div><strong>Net Profit Margin</strong> (Net Income / Revenue) &mdash; Operating profitability and pricing power.</div>
         <div><strong>Asset Turnover</strong> (Revenue / Total Assets) &mdash; Capital efficiency in revenue generation.</div>
         <div><strong>Equity Multiplier</strong> (Total Assets / Total Equity) &mdash; Financial leverage multiplier.</div>
@@ -51,34 +52,34 @@
 
     <!-- Cash Quality Engine -->
     <div class="border-t border-border pt-6 space-y-3">
-      <h3 class="text-lg font-bold text-ink">2. Cash Quality & Conversion Engine</h3>
+      <h3 class="text-lg font-medium text-ink">Cash quality</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         Measures whether accounting net income is backed by cash receipts, evaluates Free Cash Flow after capital expenditures, and monitors conversion health:
       </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-ink-soft mt-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-ink-soft mt-2">
         <div class="bg-panel-2/30 border border-border p-3 rounded-lg">
-          <p class="font-semibold text-ink">Cash Conversion Ratio (CCR)</p>
-          <p class="text-xxs font-mono text-accent mt-1">CCR = Operating Cash Flow / Net Income</p>
-          <p class="text-xxs text-ink-muted mt-1">&gt; 1.0 indicates earnings are fully backed by operating cash receipts.</p>
+          <p class="font-medium text-ink">Cash Conversion Ratio (CCR)</p>
+          <p class="text-xs font-mono text-ink mt-1">CCR = Operating Cash Flow / Net Income</p>
+          <p class="text-xs text-ink-muted mt-1">&gt; 1.0 indicates earnings are fully backed by operating cash receipts.</p>
         </div>
         <div class="bg-panel-2/30 border border-border p-3 rounded-lg">
-          <p class="font-semibold text-ink">Free Cash Flow Conversion</p>
-          <p class="text-xxs font-mono text-accent mt-1">FCF = OCF - CapEx | FCF Conversion = FCF / NI</p>
-          <p class="text-xxs text-ink-muted mt-1">&ge; 80% Strong &middot; 50-80% Moderate &middot; &lt; 50% Watch/Weak</p>
+          <p class="font-medium text-ink">Free Cash Flow Conversion</p>
+          <p class="text-xs font-mono text-ink mt-1">FCF conversion = (OCF &minus; CapEx) / Net Income</p>
+          <p class="text-xs text-ink-muted mt-1">80% or more is strong, 50 to 80% is moderate, below 50% is weak</p>
         </div>
       </div>
     </div>
 
     <!-- ROIC vs WACC -->
     <div class="border-t border-border pt-6 space-y-3">
-      <h3 class="text-lg font-bold text-ink">3. ROIC vs. WACC (Economic Value Added)</h3>
+      <h3 class="text-lg font-medium text-ink">ROIC vs. WACC</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         Assesses whether the business generates returns exceeding its opportunity cost of capital:
       </p>
-      <div class="bg-panel-2 border border-border p-3.5 rounded-lg text-center font-mono text-sm text-accent my-2">
+      <div class="bg-panel-2 border border-border p-4 rounded-lg text-center font-mono text-sm text-ink my-2">
         Economic Spread = ROIC - WACC
       </div>
-      <div class="text-xs text-ink-soft space-y-1 pl-4 list-disc list-inside">
+      <div class="text-sm text-ink-soft space-y-1 ">
         <div><strong>ROIC</strong> = NOPAT / Operating Invested Capital (Total Assets - Cash - Current Liabilities).</div>
         <div><strong>WACC</strong> = (We &times; Ke) + (Wd &times; Kd &times; (1 - t)), where Ke is estimated via CAPM (Rf + &beta; &times; MRP).</div>
         <div><strong>Value Creation</strong>: Spread &gt; 0 indicates value creation; Spread &lt; 0 indicates value destruction.</div>
@@ -87,31 +88,31 @@
 
     <!-- Piotroski F-Score -->
     <div class="border-t border-border pt-6 space-y-3">
-      <h3 class="text-lg font-bold text-ink">4. Piotroski F-Score (9-Point Fundamental Checklist)</h3>
+      <h3 class="text-lg font-medium text-ink">Piotroski F-Score</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         9-point binary checklist evaluating year-over-year fundamental momentum across Profitability, Leverage/Liquidity, and Operating Efficiency:
       </p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-ink-soft mt-3">
-        <div class="bg-panel-2/30 border border-border p-3.5 rounded-lg">
-          <p class="font-semibold text-ink border-b border-border pb-1.5 mb-2">Profitability (4 pts)</p>
-          <ul class="space-y-1 list-disc list-inside text-xxs">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-ink-soft mt-3">
+        <div class="bg-panel-2/30 border border-border p-4 rounded-lg">
+          <p class="font-medium text-ink border-b border-border pb-2 mb-2">Profitability (4 pts)</p>
+          <ul class="space-y-1 list-disc pl-5 text-sm">
             <li>Positive Net Income</li>
             <li>Positive Operating Cash Flow</li>
             <li>Improving ROA</li>
             <li>Operating Cash Flow &gt; Net Income</li>
           </ul>
         </div>
-        <div class="bg-panel-2/30 border border-border p-3.5 rounded-lg">
-          <p class="font-semibold text-ink border-b border-border pb-1.5 mb-2">Leverage / Liquidity (3 pts)</p>
-          <ul class="space-y-1 list-disc list-inside text-xxs">
+        <div class="bg-panel-2/30 border border-border p-4 rounded-lg">
+          <p class="font-medium text-ink border-b border-border pb-2 mb-2">Leverage / Liquidity (3 pts)</p>
+          <ul class="space-y-1 list-disc pl-5 text-sm">
             <li>Lower Long-Term Debt Ratio</li>
             <li>Improving Current Ratio</li>
             <li>No New Shares Issued</li>
           </ul>
         </div>
-        <div class="bg-panel-2/30 border border-border p-3.5 rounded-lg">
-          <p class="font-semibold text-ink border-b border-border pb-1.5 mb-2">Efficiency (2 pts)</p>
-          <ul class="space-y-1 list-disc list-inside text-xxs">
+        <div class="bg-panel-2/30 border border-border p-4 rounded-lg">
+          <p class="font-medium text-ink border-b border-border pb-2 mb-2">Efficiency (2 pts)</p>
+          <ul class="space-y-1 list-disc pl-5 text-sm">
             <li>Improving Gross Margin</li>
             <li>Improving Asset Turnover</li>
           </ul>
@@ -121,60 +122,60 @@
 
     <!-- Altman Z-Score -->
     <div class="border-t border-border pt-6 space-y-3">
-      <h3 class="text-lg font-bold text-ink">5. Altman Z-Score (Solvency Screening)</h3>
+      <h3 class="text-lg font-medium text-ink">Altman Z-Score</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         Linear combination evaluating solvency and liquidity:
       </p>
-      <div class="bg-panel-2 border border-border p-3.5 rounded-lg text-center font-mono text-sm text-accent my-2">
-        Z = 1.2 &middot; X₁ + 1.4 &middot; X₂ + 3.3 &middot; X₃ + 0.6 &middot; X₄ + 1.0 &middot; X₅
+      <div class="bg-panel-2 border border-border p-4 rounded-lg text-center font-mono text-sm text-ink my-2">
+        Z = 1.2X₁ + 1.4X₂ + 3.3X₃ + 0.6X₄ + 1.0X₅
       </div>
-      <div class="grid grid-cols-3 gap-2 text-center text-xxs font-semibold mt-3">
+      <div class="grid grid-cols-3 gap-2 text-center text-xs font-medium mt-3">
         <div class="bg-panel-2/50 border border-border p-2 rounded-md">
-          <p class="text-red-400">Distress Zone</p>
-          <p class="text-ink-muted mt-0.5">&lt; 1.81</p>
+          <p class="text-negative">Distress zone</p>
+          <p class="text-ink-muted mt-1">&lt; 1.81</p>
         </div>
         <div class="bg-panel-2/50 border border-border p-2 rounded-md">
-          <p class="text-amber-400">Grey Zone</p>
-          <p class="text-ink-muted mt-0.5">1.81 – 2.99</p>
+          <p class="text-diverge">Grey zone</p>
+          <p class="text-ink-muted mt-1">1.81 – 2.99</p>
         </div>
         <div class="bg-panel-2/50 border border-border p-2 rounded-md">
-          <p class="text-emerald-400">Safe Zone</p>
-          <p class="text-ink-muted mt-0.5">&gt; 2.99</p>
+          <p class="text-agree">Safe zone</p>
+          <p class="text-ink-muted mt-1">&gt; 2.99</p>
         </div>
       </div>
     </div>
 
     <!-- Beneish M-Score -->
     <div class="border-t border-border pt-6 space-y-3">
-      <h3 class="text-lg font-bold text-ink">6. Beneish M-Score (Earnings Quality & Manipulation Screening)</h3>
+      <h3 class="text-lg font-medium text-ink">Beneish M-Score</h3>
       <p class="text-sm text-ink-soft leading-relaxed">
         8-variable forensic accounting screening model assessing aggressive accruals or revenue recognition risks.
       </p>
       <div class="bg-panel-2 border border-border p-3 rounded-lg flex items-center justify-between text-xs mt-2">
         <span class="text-ink-soft">Risk Classification Threshold:</span>
-        <span class="font-bold text-red-400">M-Score &gt; -1.78 indicates potential manipulation risk</span>
+        <span class="font-medium text-negative">M-Score &gt; -1.78 indicates potential manipulation risk</span>
       </div>
     </div>
   </section>
 
   <!-- Section 3: Consensus & Comparison Layer -->
   <section class="panel p-6 space-y-4">
-    <span class="eyebrow text-accent font-semibold">3. Agreement & Divergence Comparison Layer</span>
-    <h2 class="text-xl font-bold text-ink">Balanced Confidence and Neutral Divergence</h2>
+    <span class="label">The comparison</span>
+    <h2 class="text-2xl font-medium text-ink">Measuring the gap</h2>
     <p class="text-sm text-ink-soft leading-relaxed">
       Rule-based scores are synthesized into a balanced composite confidence:
     </p>
-    <div class="bg-panel-2/50 border border-border p-4 rounded-lg font-mono text-xs text-center text-accent">
+    <div class="bg-panel-2/50 border border-border p-4 rounded-lg font-mono text-sm text-center text-ink">
       Confidence = 20% (Altman) + 20% (Piotroski) + 15% (DuPont) + 15% (Cash Quality) + 15% (ROIC/WACC) + 15% (Beneish)
     </div>
-    <div class="text-xs text-ink-soft space-y-2 mt-2">
+    <div class="text-sm text-ink-soft space-y-2 mt-2">
       <p><strong>Agreement Condition:</strong> If |Rule-Based Confidence - Model Confidence| &le; 15 points, the signals independently converge.</p>
-      <p><strong>Divergence Condition:</strong> If the gap exceeds 15 points, the system highlights the category driver (leverage, cash conversion, or margin decay) with <em>strictly neutral framing</em> &mdash; highlighting divergence as an area for deeper diligence, without assuming either model is right or wrong.</p>
+      <p><strong>Divergence Condition:</strong> If the gap exceeds 15 points, the system highlights the category driver (leverage, cash conversion, or margin decay) with neutral wording, highlighting divergence as an area for deeper diligence, without assuming either model is right or wrong.</p>
     </div>
     
     {% if ai_enabled %}
     <div class="mt-4 border-t border-border pt-4">
-      <p class="text-xs eyebrow mb-2">Mistral AI Synthesis Brief</p>
+      <p class="text-xs label mb-2">Written assessment</p>
       <p class="text-sm text-ink-soft leading-relaxed">
         The final text summary is compiled using <strong>{{ ai_model }}</strong> under strict prompt constraints: no metric recalculation, no hallucinated external facts, and strictly neutral divergence framing.
       </p>

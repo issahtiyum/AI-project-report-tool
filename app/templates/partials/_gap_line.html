@@ -1,0 +1,13 @@
+{# The two opinions on one 0-100 line. The dots start together and move apart (see gap-line.js). #}
+{% macro gap_line(company, labels=False) %}
+<div class="gap-line{{ ' gap-line-labelled' if labels }}" data-gap-line data-status="{{ company.agreement.status }}"
+     style="--rules: {{ company.rule_based.composite_confidence }}; --model: {{ company.trained_model.model_confidence }}">
+  <span class="gap-fill"></span>
+  <span class="gap-at gap-at-rules">{% if labels %}<span class="gap-label">Six tests <b data-rules-value>{{ company.rule_based.composite_confidence }}%</b></span>{% endif %}</span>
+  <span class="gap-at gap-at-model">{% if labels %}<span class="gap-label">Model <b data-model-value>{{ company.trained_model.model_confidence }}%</b></span>{% endif %}</span>
+</div>
+{% endmacro %}
+
+{% macro verdict(agreement) -%}
+{{ agreement.gap_points }} points apart, {{ "worth a closer look" if agreement.status == "divergence" else "so the two agree" }}
+{%- endmacro %}

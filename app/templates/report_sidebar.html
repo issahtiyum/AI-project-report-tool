@@ -9,69 +9,67 @@
 
 {% block content %}
 <div class="flex items-center justify-between gap-4 mb-6">
-  <a href="{{ url_for('portfolio') }}" class="text-sm text-ink-muted hover:text-ink transition-colors">&larr; Portfolio</a>
+  <a href="{{ url_for('portfolio') }}#companies" class="text-sm text-ink-soft hover:text-ink transition-colors">All reports</a>
   {{ layout_switcher(company.id, layout) }}
 </div>
 
 <div class="panel overflow-hidden grid grid-cols-1 md:grid-cols-[220px_1fr]">
   <!-- Left Navigation Sidebar -->
   <aside class="border-b md:border-b-0 md:border-r border-border p-5 bg-panel-2/30">
-    <p class="text-ink font-semibold mb-4 text-sm tracking-wider uppercase font-mono">{{ company.ticker }} Report</p>
-    <nav class="flex flex-col gap-3 text-sm">
-      <a href="#overview" class="text-ink-soft hover:text-accent transition-colors">Overview</a>
-      <a href="#scores" class="text-ink-soft hover:text-accent transition-colors">Summary Scores</a>
-      <a href="#agreement" class="text-ink-soft hover:text-accent transition-colors">Agreement Check</a>
+    <p class="text-ink font-medium mb-4 text-sm">{{ company.ticker }} report</p>
+    <nav class="flex flex-col gap-2 text-sm">
+      <a href="#overview" class="text-ink-soft hover:text-ink transition-colors">Overview</a>
+      <a href="#agreement" class="text-ink-soft hover:text-ink transition-colors">The gap</a>
+      <a href="#scores" class="text-ink-soft hover:text-ink transition-colors">Scores</a>
       {% if company.llm_report_paragraphs or company.risk_factors %}
-      <a href="#ai-brief" class="text-ink-soft hover:text-accent transition-colors">AI Analysis</a>
+      <a href="#ai-brief" class="text-ink-soft hover:text-ink transition-colors">Assessment</a>
       {% endif %}
-      <a href="#dupont" class="text-ink-soft hover:text-accent transition-colors">DuPont ROE</a>
-      <a href="#cash-quality" class="text-ink-soft hover:text-accent transition-colors">Cash Quality</a>
-      <a href="#roic-wacc" class="text-ink-soft hover:text-accent transition-colors">ROIC vs. WACC</a>
-      <a href="#piotroski" class="text-ink-soft hover:text-accent transition-colors">Piotroski Checklist</a>
-      <a href="#altman" class="text-ink-soft hover:text-accent transition-colors">Altman Z-Score</a>
-      <a href="#beneish" class="text-ink-soft hover:text-accent transition-colors">Beneish M-Score</a>
+      <a href="#dupont" class="text-ink-soft hover:text-ink transition-colors">DuPont ROE</a>
+      <a href="#cash-quality" class="text-ink-soft hover:text-ink transition-colors">Cash Quality</a>
+      <a href="#roic-wacc" class="text-ink-soft hover:text-ink transition-colors">ROIC vs. WACC</a>
+      <a href="#piotroski" class="text-ink-soft hover:text-ink transition-colors">Piotroski F-Score</a>
+      <a href="#altman" class="text-ink-soft hover:text-ink transition-colors">Altman Z-Score</a>
+      <a href="#beneish" class="text-ink-soft hover:text-ink transition-colors">Beneish M-Score</a>
     </nav>
   </aside>
 
   <!-- Right Content Area -->
   <div class="divide-y divide-border">
-    <!-- Agreement banner at the top of content -->
-    <div id="agreement" class="scroll-mt-6">
-      {{ status_banner(company.agreement) }}
-    </div>
-
     <!-- Company Overview -->
     <section id="overview" class="scroll-mt-6 p-6">
-      <h1 class="text-2xl font-bold text-ink">
-        {{ company.name }} <span class="text-ink-muted text-base font-normal font-mono">({{ company.ticker }})</span>
+      <h1 class="text-2xl font-medium text-ink">
+        {{ company.name }}
       </h1>
-      <span class="inline-block mt-2 mb-3 px-2.5 py-1 rounded-md border border-accent/40 text-accent text-xs font-medium">
-        {{ company.sector }}
-      </span>
-      <p class="text-sm text-ink-soft leading-relaxed mt-2">{{ company.business_overview }}</p>
+      
+      <p class="mt-1 text-sm text-ink-soft">{{ company.ticker }}, {{ company.sector }}. {{ company.fiscal_year }} accounts.</p>
+      <p class="mt-4 text-sm leading-relaxed text-ink-soft">{{ company.business_overview }}</p>
     </section>
+
+    <!-- Agreement banner at the top of content -->
+    <div id="agreement" class="scroll-mt-6">
+      {{ status_banner(company, framed=False) }}
+    </div>
 
     <!-- Summary Scores -->
     <section id="scores" class="scroll-mt-6 p-6">
-      <span class="eyebrow">Summary Scores</span>
+      <span class="label">Scores</span>
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-ink-muted mb-4">
         <div class="bg-panel-2/50 border border-border p-4 rounded-lg">
-          <p class="text-xs eyebrow">Rule-based confidence</p>
-          <p class="text-lg font-bold text-ink mt-1">{{ company.rule_based.composite_confidence }}% &mdash; {{ company.rule_based.confidence_label }}</p>
+          <p class="label">Six tests, confidence</p>
+          <p class="text-lg font-medium text-ink mt-1">{{ company.rule_based.composite_confidence }}% <span class="font-normal text-ink-muted">{{ company.rule_based.confidence_label|lower }}</span></p>
         </div>
         <div class="bg-panel-2/50 border border-border p-4 rounded-lg">
-          <p class="text-xs eyebrow">Model distress probability</p>
-          <p class="text-lg font-bold text-ink mt-1">{{ company.trained_model.distress_probability }}% &mdash; {{ company.trained_model.confidence_label }}</p>
+          <p class="label">Chance of bankruptcy</p>
+          <p class="text-lg font-medium text-ink mt-1">{{ company.trained_model.distress_probability }}%</p>
         </div>
       </div>
-      {{ score_table(company.rule_based, show_header=True) }}
+      {{ score_table(company.rule_based) }}
     </section>
 
     <!-- Mistral AI Analysis Section -->
     {% if company.llm_report_paragraphs or company.risk_factors %}
-    <section id="ai-brief" class="scroll-mt-6 p-6 relative overflow-hidden">
-      <div class="absolute right-0 top-0 w-24 h-24 bg-accent/5 rounded-full blur-xl pointer-events-none"></div>
-      <span class="eyebrow text-accent font-semibold">Mistral AI Financial Brief</span>
+    <section id="ai-brief" class="scroll-mt-6 p-6">
+      <span class="label">Assessment written by Mistral AI</span>
       {% if company.llm_report_paragraphs %}
         <div class="mt-3 space-y-4 text-sm text-ink-soft leading-relaxed">
           {% for p in company.llm_report_paragraphs %}
@@ -81,16 +79,16 @@
       {% else %}
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-ink-soft">
           <div>
-            <span class="eyebrow text-xxs">Valuation Multiples</span>
+            <span class="label text-xs">Valuation</span>
             <p class="mt-1 leading-relaxed">{{ company.valuation_standing }}</p>
           </div>
           <div>
-            <span class="eyebrow text-xxs">Risk Factors</span>
+            <span class="label text-xs">Main risks</span>
             <div class="mt-1">{{ risk_factors(company.risk_factors) }}</div>
           </div>
         </div>
         <div class="mt-4 border-t border-border pt-4 text-sm">
-          <span class="eyebrow text-xxs">Overall Conclusion</span>
+          <span class="label text-xs">Conclusion</span>
           <p class="mt-1 leading-relaxed text-ink-soft">{{ company.conclusion }}</p>
         </div>
       {% endif %}
@@ -100,41 +98,41 @@
     <!-- Detailed Calculators Section -->
     {% set raw_details = company.get('raw_details') or {} %}
     <section class="scroll-mt-6 p-6 bg-panel-2/10 space-y-6">
-      <span class="eyebrow">Detailed Calculators Breakdown</span>
+      <span class="label">How each score was worked out</span>
       
       <!-- DuPont Segment -->
       <div id="dupont" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">DuPont 3-Step ROE Analysis</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">DuPont ROE</h3>
         {{ dupont_panel(raw_details.get('dupont') or company.get('raw_dupont')) }}
       </div>
 
       <!-- Cash Quality Segment -->
       <div id="cash-quality" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">Cash Flow Quality & Conversion</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">Cash quality</h3>
         {{ cash_quality_panel(raw_details.get('cash_quality') or company.get('raw_cash_quality')) }}
       </div>
 
       <!-- ROIC vs WACC Segment -->
       <div id="roic-wacc" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">Economic Value Added (ROIC vs. WACC)</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">ROIC vs. WACC</h3>
         {{ roic_wacc_panel(raw_details.get('roic_wacc') or company.get('raw_roic_wacc')) }}
       </div>
       
       <!-- Piotroski F-Score Segment -->
       <div id="piotroski" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">Piotroski 9-Rule Checklist</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">Piotroski F-Score</h3>
         {{ piotroski_panel(raw_details.get('piotroski') or company.get('raw_piotroski')) }}
       </div>
 
       <!-- Altman Z-Score Segment -->
       <div id="altman" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">Altman Z-Score Solvency Model</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">Altman Z-Score</h3>
         {{ altman_panel(raw_details.get('altman') or company.get('raw_altman')) }}
       </div>
       
       <!-- Beneish M-Score Segment -->
       <div id="beneish" class="scroll-mt-6 bg-panel border border-border rounded-xl p-5">
-        <h3 class="text-sm font-semibold text-ink mb-3 font-mono">Beneish Earnings Quality Indices</h3>
+        <h3 class="text-sm font-medium text-ink mb-4">Beneish M-Score</h3>
         {{ beneish_panel(raw_details.get('beneish') or company.get('raw_beneish')) }}
       </div>
     </section>

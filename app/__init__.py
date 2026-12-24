@@ -87,8 +87,42 @@ def save_company(company_data):
 
 
 
+# What each accounting test asks, in plain words, for the home page
+TEST_QUESTIONS = {
+    "Piotroski F-Score": "Is the business getting stronger?",
+    "Altman Z-Score": "Can it comfortably pay its debts?",
+    "DuPont ROE": "Does it earn a good return for shareholders?",
+    "ROIC vs WACC": "Does it earn more than its funding costs?",
+    "Cash Quality": "Does its profit turn into cash?",
+    "Beneish M-Score": "Do the accounts look trustworthy?",
+}
+EXAMPLE_IDS = ["tsla", "aapl", "nvda", "amc"]
+
+
+def format_dollars(value):
+    if not isinstance(value, (int, float)):
+        return "Not reported"
+    sign = "\u2212" if value < 0 else ""
+    value = abs(value)
+    for size, unit in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):
+        if value >= size:
+            return f"{sign}${value / size:.1f} {unit}"
+    return f"{sign}${value:,.0f}"
+
+
+def statement_figures(company):
+    """The latest year's headline figures from a saved report."""
+    altman = (company.get("raw_details") or {}).get("altman") or {}
+    data = altman.get("data") or {}
+    years = data.get("year") or {}
+    row = next((k for k, y in years.items() if y == altman.get("year")), None)
+    names = ["Total Revenue", "Net Income", "EBITDA", "Total Assets", "Total Liabilities"]
+    return [(n.capitalize() if n != "EBITDA" else n, format_dollars(data[n].get(row))) for n in names if row and n in data]
+
+
 def create_app():
     app = Flask(__name__)
+    app.jinja_env.filters["dollars"] = format_dollars
     # The host's proxy passes on the visitor's address
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
@@ -102,8 +136,20 @@ def create_app():
 
     @app.route("/")
     def portfolio():
-        companies = load_companies()
-        return render_template("portfolio.html", companies=companies)
+        companies = sorted(load_companies(), key=lambda c: -c["agreement"]["gap_points"])
+        by_id = {c["id"]: c for c in companies}
+        examples = [by_id[i] for i in EXAMPLE_IDS if i in by_id]
+        featured = examples[0] if examples else None
+        if featured:
+            featured["short_name"] = re.split(r",| Inc| Corp", featured["name"])[0]
+        return render_template(
+            "portfolio.html",
+            companies=companies,
+            examples=examples,
+            featured=featured,
+            figures=statement_figures(featured) if featured else [],
+            questions=TEST_QUESTIONS,
+        )
 
     @app.route("/report/<company_id>")
     def report(company_id):

@@ -1,24 +1,14 @@
-{% macro status_banner(agreement) %}
-{% if agreement.status == 'agreement' %}
-<div class="rounded-xl border border-agree-border bg-agree-bg p-4">
-  <p class="flex items-center gap-2 text-emerald-400 font-medium">
-    <span class="status-dot bg-emerald-400"></span>
-    Agreement &mdash; {{ agreement.gap_points }}-point gap
-  </p>
-  <p class="text-ink-soft text-sm mt-1.5 leading-relaxed">{{ agreement.explanation }}</p>
-</div>
-{% else %}
-<div class="rounded-xl border border-diverge-border bg-diverge-bg p-4">
-  <p class="flex items-center gap-2 text-amber-400 font-medium">
-    <span class="status-dot bg-amber-400"></span>
-    Divergence &mdash; {{ agreement.gap_points }}-point gap. Analyst review recommended.
-  </p>
-  <p class="text-ink-soft text-sm mt-1.5 leading-relaxed">{{ agreement.explanation }}</p>
-  {% if agreement.next_step %}
-  <p class="text-ink-soft text-sm mt-1.5 leading-relaxed">
-    <span class="text-ink font-medium">Next step:</span> {{ agreement.next_step }}
-  </p>
+{% from "partials/_gap_line.html" import gap_line, verdict %}
+
+{# The verdict at the top of every report: the two opinions, how far apart they are, and why. #}
+{% macro status_banner(company, framed=True, flush=False) %}
+{% set agreement = company.agreement %}
+<div class="{{ 'panel ' if framed }}{{ 'p-6' if not flush }}">
+  <p class="text-lg font-medium text-ink">{{ verdict(agreement)|trim }}</p>
+  {{ gap_line(company, labels=True) }}
+  <p class="max-w-2xl text-sm leading-relaxed text-ink-soft">{{ agreement.explanation }}</p>
+  {% if agreement.status != 'agreement' and agreement.next_step %}
+  <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft"><span class="font-medium text-ink">Next step:</span> {{ agreement.next_step }}</p>
   {% endif %}
 </div>
-{% endif %}
 {% endmacro %}

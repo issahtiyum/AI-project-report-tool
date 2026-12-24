@@ -1,59 +1,135 @@
 {% extends "base.html" %}
-{% from "partials/_badges.html" import confidence_badge, status_pill %}
+{% from "partials/_gap_line.html" import gap_line, verdict %}
+{% set flag_words = {"good": "Good", "neutral": "Mixed", "warn": "Weak"} %}
 
-{% block title %}Standing Reports — Portfolio{% endblock %}
+{% macro search(id, compact=False) %}
+<form action="{{ url_for('analyze') }}" method="POST" class="ticker-search{{ ' ticker-search-compact' if compact }}">
+  <label for="{{ id }}" class="sr-only">Stock ticker</label>
+  <input id="{{ id }}" type="text" name="ticker" required maxlength="10"
+         pattern="\s*[A-Za-z0-9][A-Za-z0-9.\-]*\s*" title="Letters, numbers, dots and dashes, like TSLA or BRK-B"
+         placeholder="{{ 'Ticker' if compact else 'Ticker, like TSLA' }}"
+         autocomplete="off" autocapitalize="characters" spellcheck="false"{{ ' autofocus' if not compact }}>
+  <button type="submit">Analyze</button>
+</form>
+{% endmacro %}
 
-{% block content %}
-<!-- Premium AI Analysis Input Card -->
-<div class="panel p-6 mb-8 relative overflow-hidden">
-  <div class="absolute -right-12 -top-12 w-32 h-32 bg-accent/10 rounded-full blur-2xl pointer-events-none"></div>
-  <div class="absolute -left-12 -bottom-12 w-32 h-32 bg-agree/5 rounded-full blur-2xl pointer-events-none"></div>
-  
-  <span class="eyebrow">Analyze New Company</span>
-  <p class="text-xs text-ink-soft mt-1 mb-4 leading-relaxed">
-    Enter any public stock ticker. The engine extracts financial statements via Yahoo Finance, executes the 6-pillar fundamental suite (DuPont ROE, Cash Quality, ROIC vs. WACC, Piotroski F-Score, Altman Z-Score, and Beneish M-Score), evaluates calibrated ML distress risk, detects agreement/divergence, and generates {{ "an analyst standing report" if ai_enabled else "a standing report" }}.
-  </p>
-  
-  <form action="{{ url_for('analyze') }}" method="POST" class="flex flex-col sm:flex-row gap-3">
-    <div class="relative flex-1">
-      <input type="text" 
-             name="ticker" 
-             placeholder="Enter stock ticker (e.g. MSFT, GOOG, TSLA, NVDA, AAPL)..." 
-             required
-             class="w-full bg-canvas/80 border border-border text-ink rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-accent transition-all duration-300 placeholder-ink-muted font-medium"
-             autofocus />
+{% block title %}Standing Reports: two opinions on any public company{% endblock %}
+{% block header_class %}landing-header{% endblock %}
+{% block header_search %}<div class="header-search" data-header-search inert>{{ search("ticker-header", compact=True) }}</div>{% endblock %}
+
+{% block main %}
+<main class="landing">
+  <section class="hero">
+    <h1>Two opinions on any public company</h1>
+    <p class="hero-lead">Six accounting tests and a bankruptcy model judge the same company separately. See where they agree, and where they don&rsquo;t.</p>
+    {{ search("ticker-main") }}
+
+    {% if featured %}
+    <p class="hero-examples">
+      <span>Or see a finished report</span>
+      {% for c in examples %}
+      <a href="{{ url_for('report', company_id=c.id) }}" data-example
+         data-ticker="{{ c.ticker }}" data-name="{{ c.name }}" data-status="{{ c.agreement.status }}" data-verdict="{{ verdict(c.agreement)|trim }}"
+         data-rules="{{ c.rule_based.composite_confidence }}" data-model="{{ c.trained_model.model_confidence }}" data-distress="{{ c.trained_model.distress_probability }}"
+         data-flags="{{ c.rule_based.metrics|map(attribute='flag')|join(',') }}"
+         {% if c.id == featured.id %}data-active{% endif %}>{{ c.ticker }}</a>
+      {% endfor %}
+    </p>
+
+    {# The top of a real report, running off the bottom of the first screen #}
+    <div class="excerpt" data-excerpt>
+      <div class="excerpt-head">
+        <p class="excerpt-name" data-field="name">{{ featured.name }}</p>
+        <p data-field="verdict">{{ verdict(featured.agreement)|trim }}</p>
+      </div>
+      {{ gap_line(featured, labels=True) }}
+      <dl class="excerpt-tests">
+        {% for m in featured.rule_based.metrics %}
+        <div><dt>{{ m.name }}</dt><dd class="flag" data-flag="{{ m.flag }}">{{ flag_words.get(m.flag, "Weak") }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="excerpt-foot"><span>The model puts the chance of bankruptcy at <b data-field="distress">{{ featured.trained_model.distress_probability }}%</b></span>
+        <a href="{{ url_for('report', company_id=featured.id) }}" data-field="link">Read the full report</a></p>
     </div>
-    <button type="submit" 
-            class="px-6 py-3 rounded-lg bg-accent text-white text-sm font-semibold hover:bg-accent/90 active:scale-98 transition-all duration-200 shrink-0 cursor-pointer shadow-lg shadow-accent/20">
-      Run Analysis
-    </button>
-  </form>
-</div>
+    {% endif %}
+  </section>
 
-<!-- Portfolio List Card -->
-<div class="panel overflow-hidden">
-  <div class="px-6 py-4 border-b border-border bg-panel-2/50 flex items-center justify-between">
-    <span class="eyebrow">Analyzed Portfolio</span>
-    <span class="text-xs text-ink-muted font-medium">{{ companies|length }} Companies</span>
-  </div>
-  <div class="divide-y divide-border">
-    {% for c in companies %}
-    <a href="{{ url_for('report', company_id=c.id) }}"
-       class="flex items-center justify-between gap-4 px-6 py-4.5 hover:bg-panel-2 transition-all duration-200 group">
-      <div>
-        <span class="text-ink font-semibold group-hover:text-accent transition-colors">{{ c.name }}</span>
-        <span class="text-ink-muted text-sm ml-2 font-mono">{{ c.ticker }} &middot; <span class="text-xs">{{ c.sector }}</span></span>
+  {% if featured %}
+  <section class="walk" aria-labelledby="walk-title">
+    <h2 id="walk-title">How {{ featured.short_name }} ended up with a {{ featured.agreement.gap_points }}-point gap</h2>
+    <div class="walk-grid" data-walk>
+      <div class="walk-step" data-step>
+        <h3>1. Read the accounts</h3>
+        <p>We pull {{ featured.short_name }}&rsquo;s latest annual statements from Yahoo Finance. Both opinions start from these {{ featured.fiscal_year }} figures.</p>
       </div>
-      <div class="flex items-center gap-4 shrink-0">
-        {{ confidence_badge(c.rule_based.composite_confidence, c.rule_based.confidence_label) }}
-        {{ status_pill(c.agreement.status) }}
+      <div class="walk-panel" data-panel>
+        <dl class="figures">
+          {% for name, value in figures %}
+          <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
       </div>
-    </a>
+
+      <div class="walk-step" data-step>
+        <h3>2. Run six accounting tests</h3>
+        <p>Each asks a different question about the business. Weighted together, they give {{ featured.short_name }} a confidence score of {{ featured.rule_based.composite_confidence }}%.</p>
+      </div>
+      <div class="walk-panel" data-panel>
+        <ul class="tests">
+          {% for m in featured.rule_based.metrics %}
+          <li><span>{{ questions.get(m.name, m.name) }}<small>{{ m.name }}</small></span><b class="flag" data-flag="{{ m.flag }}">{{ flag_words.get(m.flag, "Weak") }}</b></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="walk-step" data-step>
+        <h3>3. Ask the model</h3>
+        <p>A random forest trained on 55,927 yearly records from American companies estimates the chance of bankruptcy. It never sees the six test results.</p>
+      </div>
+      <div class="walk-panel" data-panel>
+        <div class="chance" role="img" aria-label="{{ featured.trained_model.distress_probability }} of 100 squares filled">
+          {% for i in range(100) %}<i{% if i < featured.trained_model.distress_probability %} class="on" style="--i: {{ i }}"{% endif %}></i>{% endfor %}
+        </div>
+        <p class="panel-note"><b>{{ featured.trained_model.distress_probability }} in 100</b> chance of bankruptcy, which we show as {{ featured.trained_model.model_confidence }}% confidence.</p>
+      </div>
+
+      <div class="walk-step" data-step>
+        <h3>4. Measure the gap</h3>
+        <p>Within 15 points, the two agree. Any further apart, the report says what is behind the difference and what to check next.</p>
+        <p><a href="{{ url_for('report', company_id=featured.id) }}">Read {{ featured.short_name }}&rsquo;s full report</a></p>
+      </div>
+      <div class="walk-panel" data-panel>
+        {{ gap_line(featured, labels=True) }}
+        <p class="panel-note"><b>{{ featured.agreement.gap_points }} points apart.</b> {{ featured.agreement.next_step }}</p>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="companies" id="companies" aria-labelledby="companies-title">
+    <h2 id="companies-title">Every company so far, widest gap first</h2>
+    {% if companies %}
+    <p class="companies-key"><span class="key-rules">Six tests</span><span class="key-model">Model</span><span class="key-scale">Further right means more confidence in the company&rsquo;s finances</span></p>
+    <ul>
+      {% for c in companies %}
+      <li>
+        <a href="{{ url_for('report', company_id=c.id) }}">
+          <span class="company-name">{{ c.name }} <small>{{ c.ticker }}</small></span>
+          {{ gap_line(c) }}
+          <span class="company-gap" data-status="{{ c.agreement.status }}"><b>{{ c.agreement.gap_points }}</b> {{ "points, agree" if c.agreement.status == "agreement" else "points apart" }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
     {% else %}
-    <div class="px-6 py-12 text-center text-ink-muted">
-      <p class="text-sm">No companies in portfolio yet. Analyze a ticker above to get started.</p>
-    </div>
-    {% endfor %}
-  </div>
-</div>
+    <p>No reports yet. Enter a ticker above to create the first one.</p>
+    {% endif %}
+  </section>
+
+  <footer class="landing-footer">
+    <p>A student project from the Introduction to AI course at Ashesi University. It is a screening aid, not investment advice.</p>
+    <a href="{{ url_for('methodology') }}">Read the full methodology</a>
+  </footer>
+</main>
+<script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
 {% endblock %}

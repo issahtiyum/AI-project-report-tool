@@ -1,45 +1,172 @@
 @import "tailwindcss";
 
-/* Design tokens — pulled straight from the wireframe palette.
-   Change these in one place instead of hunting arbitrary values later. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Design tokens. Change these in one place instead of hunting arbitrary values later.
+   Surfaces and text stay neutral, and each color has one job, like an auditor's pencils:
+   blue is the model's opinion, amber means apart or weak, green means agree or good. */
 @theme {
-  --color-canvas: #0b0d16;
-  --color-panel: #12141f;
-  --color-panel-2: #171a27;
-  --color-border: #262a3a;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #f1f2f6;
-  --color-ink-soft: #a8adc0;
-  --color-ink-muted: #6b7086;
+  --color-canvas: #141415;
+  --color-panel: #19191b;
+  --color-panel-2: #232325;
+  --color-border: rgb(237 237 235 / 0.09);
+  --color-track: #343437;
 
-  --color-accent: #8b7cf6;
-  --color-accent-soft: #2b2650;
+  --color-ink: #ededeb;
+  --color-ink-soft: #a6a6a4;
+  --color-ink-muted: #8f8f8d;
 
-  --color-agree: #34d399;
-  --color-agree-bg: #0c2318;
-  --color-agree-border: #1c4a34;
+  --color-model: #7cb2f2;
 
-  --color-diverge: #f5a524;
-  --color-diverge-bg: #2b1c05;
-  --color-diverge-border: #5c3d0a;
+  --color-agree: #56c48f;
+  --color-agree-bg: #17241d;
+  --color-agree-border: #28503c;
+
+  --color-diverge: #f0a83a;
+  --color-diverge-bg: #2a2114;
+  --color-diverge-border: #5a4320;
+
+  --color-negative: #ea7a7d;
+  --color-negative-bg: #2b1a1b;
+  --color-negative-border: #5c3032;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  body {
-    @apply bg-canvas text-ink;
-  }
+  body { @apply bg-canvas text-ink; }
+  h1, h2, h3 { text-wrap: balance; }
+  :is(a, button, summary):focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-ink; }
+  /* Marks sit in full-width boxes that slide along the lines, so trim what passes the edge */
+  main { overflow-x: clip; }
 }
 
 @layer components {
-  .status-dot {
-    @apply inline-block w-1.5 h-1.5 rounded-full align-middle;
+  .label { @apply text-sm text-ink-muted; }
+  .panel { @apply rounded-xl border border-border bg-panel; }
+  .btn { @apply inline-flex h-11 cursor-pointer items-center rounded-lg bg-ink px-5 font-medium text-canvas transition-colors hover:bg-white; }
+
+  .flag { @apply font-medium text-agree; }
+  .flag[data-flag="neutral"] { @apply text-ink-soft; }
+  .flag[data-flag="warn"] { @apply text-diverge; }
+
+  .site-header { @apply border-b border-border; }
+
+  /* ---------- The two opinions on one line ---------- */
+
+  .gap-line { @apply relative h-1 rounded-full bg-track; --gap-color: var(--color-diverge); --dot: 1rem; --around: var(--color-canvas); }
+  .panel .gap-line, .excerpt .gap-line, .walk-panel .gap-line { --around: var(--color-panel); }
+  .gap-line[data-status="agreement"] { --gap-color: var(--color-agree); }
+  .js .gap-line:not(.is-open) { --rules: 50 !important; --model: 50 !important; }
+  .gap-fill, .gap-at { @apply absolute inset-0; transition: transform 500ms var(--ease-out), background-color 150ms; }
+  .gap-fill { background: var(--gap-color); transform-origin: left; transform: translateX(calc(min(var(--rules), var(--model)) * 1%)) scaleX(calc((max(var(--rules), var(--model)) - min(var(--rules), var(--model))) / 100)); }
+  .gap-at { transform: translateX(calc(var(--at) * 1%)); }
+  .gap-at-rules { --at: var(--rules); --dot-color: var(--color-ink); }
+  .gap-at-model { --at: var(--model); --dot-color: var(--color-model); }
+  .gap-at::before { @apply absolute top-1/2 left-0 rounded-full; content: ""; width: var(--dot); height: var(--dot); translate: -50% -50%; background: var(--dot-color); box-shadow: 0 0 0 4px var(--around); }
+  .gap-line-labelled { @apply mt-16 mb-16; --dot: 1.5rem; }
+  /* Labels lean inwards near either end, so they never leave the line */
+  .gap-label { @apply absolute left-0 text-sm whitespace-nowrap text-ink-soft; transform: translateX(calc(var(--at) * -1%)); transition: transform 500ms var(--ease-out); }
+  .gap-label b { @apply ml-1 text-lg font-medium text-ink tabular-nums; }
+  .gap-at-rules .gap-label { @apply bottom-6; }
+  .gap-at-model .gap-label { @apply top-6; }
+
+  /* ---------- Home page ---------- */
+
+  .landing-header { @apply sticky top-0 z-20 bg-canvas; }
+  .header-search { @apply ml-auto hidden opacity-0 sm:block; transition: opacity 180ms var(--ease-out); }
+  .header-search.is-visible { @apply opacity-100; }
+
+  .landing { @apply mx-auto max-w-5xl px-6; }
+  .landing h2 { @apply text-3xl leading-tight font-medium tracking-tight sm:text-4xl; }
+
+  .ticker-search { @apply flex w-full max-w-xl rounded-2xl border border-ink-muted bg-panel p-2 transition-colors; }
+  .ticker-search:focus-within { @apply border-ink; }
+  .ticker-search input { @apply min-w-0 flex-1 bg-transparent px-4 text-lg text-ink uppercase outline-none placeholder:text-ink-soft placeholder:normal-case; }
+  .ticker-search button { @apply h-12 shrink-0 cursor-pointer rounded-lg bg-ink px-6 font-medium text-canvas transition-colors hover:bg-white; }
+  .ticker-search-compact { @apply w-56 rounded-lg p-1; }
+  .ticker-search-compact input { @apply px-2 text-sm; }
+  .ticker-search-compact button { @apply h-8 rounded px-3 text-sm; }
+
+  .hero { @apply flex flex-col items-center pb-24 text-center; padding-top: clamp(3rem, 11svh, 7rem); }
+  .hero h1 { @apply max-w-3xl font-medium; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.04; letter-spacing: -0.03em; }
+  .hero-lead { @apply mt-6 mb-10 max-w-xl text-lg leading-7 text-ink-soft; text-wrap: pretty; }
+  .hero-examples { @apply mt-4 flex flex-wrap items-center justify-center gap-1 text-sm text-ink-soft; }
+  .hero-examples span { @apply mr-2; }
+  .hero-examples a { @apply rounded-lg px-2 py-1 font-medium text-ink-soft transition-colors hover:text-ink; }
+  .hero-examples a[data-active] { @apply bg-panel-2 text-ink; }
+
+  .excerpt { @apply mt-16 w-full max-w-3xl rounded-2xl border border-border bg-panel p-6 text-left sm:p-8; }
+  .excerpt-head { @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-ink-soft; }
+  .excerpt-name { @apply text-xl font-medium text-ink; }
+  .excerpt-tests { @apply grid gap-x-12 border-t border-border pt-4 text-sm sm:grid-cols-2; }
+  .excerpt-tests > div { @apply flex justify-between gap-4 py-2; }
+  .excerpt-tests dt { @apply text-ink-soft; }
+  .excerpt-foot { @apply mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-border pt-6 text-sm text-ink-soft; }
+  .excerpt-foot b { @apply font-medium text-ink tabular-nums; }
+  .excerpt-foot a, .walk-step a, .landing-footer a { @apply font-medium text-ink underline decoration-ink-muted underline-offset-4 transition-colors hover:decoration-ink; }
+
+  .walk { @apply border-t border-border pt-24 pb-8; }
+  .walk h2 { @apply max-w-2xl; }
+  .walk-step { @apply mt-16; }
+  .walk-step h3 { @apply text-2xl font-medium; }
+  .walk-step p { @apply mt-3 max-w-md text-lg leading-7 text-ink-soft; }
+  .walk-panel { @apply mt-6 rounded-2xl border border-border bg-panel p-6 sm:p-8; }
+  .panel-note { @apply mt-6 leading-6 text-ink-soft; }
+  .panel-note b { @apply font-medium text-ink; }
+
+  .figures > div { @apply flex items-baseline justify-between gap-4 border-b border-border py-3 last:border-0; }
+  .figures dt { @apply text-ink-soft; }
+  .figures dd { @apply text-xl font-medium; }
+
+  .tests li { @apply flex items-center justify-between gap-4 border-b border-border py-2 last:border-0; }
+  .tests small { @apply block text-sm text-ink-soft; }
+
+  .chance { @apply grid gap-1; grid-template-columns: repeat(20, minmax(0, 1fr)); }
+  .chance i { @apply aspect-square rounded-xs bg-track; }
+  .chance .on { @apply bg-model; transition: background-color 180ms var(--ease-out); transition-delay: calc(200ms + var(--i) * 50ms); }
+  .js .walk-panel:not(.is-active) .chance .on { @apply bg-track; }
+
+  .companies { @apply scroll-mt-8 border-t border-border py-24; }
+  .companies-key { @apply mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft; }
+  .key-rules, .key-model { @apply flex items-center gap-2; }
+  .key-rules::before, .key-model::before { @apply size-3 rounded-full bg-ink; content: ""; }
+  .key-model::before { @apply bg-model; }
+  .companies ul { @apply mt-8; }
+  .companies li { @apply border-b border-border; }
+  .companies li a { @apply grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-4 px-2 py-5 transition-colors hover:bg-panel sm:grid-cols-[15rem_1fr_9rem]; }
+  .companies li a:hover .gap-line { --around: var(--color-panel); }
+  .companies .gap-line { @apply order-last col-span-2 mx-2 sm:order-none sm:col-span-1; }
+  .company-name { @apply font-medium; }
+  .company-name small { @apply ml-1 text-sm font-normal text-ink-soft; }
+  .company-gap { @apply text-right text-sm text-ink-soft; }
+  .company-gap b { @apply text-base font-medium text-diverge tabular-nums; }
+  .company-gap[data-status="agreement"] b { @apply text-agree; }
+
+  .landing-footer { @apply flex flex-col gap-4 border-t border-border py-10 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between; }
+  .landing-footer p { @apply max-w-lg; }
+  .landing-footer a { @apply shrink-0; }
+
+  /* Wide screens: steps scroll on the left while one panel stays in view on the right */
+  @media (min-width: 56rem) {
+    .walk-grid { @apply grid grid-cols-2 gap-x-16; }
+    .walk-step { @apply mt-0 flex flex-col justify-center; min-height: 78vh; }
+    .walk-panel { @apply mt-0 self-center; }
+    .js .walk-step { grid-column: 1; opacity: 0.5; transition: opacity 300ms var(--ease-out); }
+    .js .walk-step.is-active { opacity: 1; }
+    .js .walk-panel { @apply sticky flex flex-col justify-center self-start; grid-column: 2; grid-row: 1 / span 4; top: calc(50vh - 13rem); height: 28rem; margin-block: calc(39vh - 14rem); opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-out), visibility 300ms; }
+    .js .walk-panel.is-active { opacity: 1; visibility: visible; }
   }
 
-  .eyebrow {
-    @apply text-xs font-medium tracking-wide uppercase text-ink-muted;
-  }
-
-  .panel {
-    @apply bg-panel border border-border rounded-xl;
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before { transition: none !important; }
   }
 }

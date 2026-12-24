@@ -9,51 +9,42 @@
 
 {% block content %}
 <div class="flex items-center justify-between gap-4 mb-6">
-  <a href="{{ url_for('portfolio') }}" class="text-sm text-ink-muted hover:text-ink transition-colors">&larr; Portfolio</a>
+  <a href="{{ url_for('portfolio') }}#companies" class="text-sm text-ink-soft hover:text-ink transition-colors">All reports</a>
   {{ layout_switcher(company.id, layout) }}
 </div>
 
-<div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
-  <h1 class="text-3xl font-semibold text-ink">
-    {{ company.name }} <span class="text-ink-muted font-normal font-mono">({{ company.ticker }})</span>
-  </h1>
-  <span class="text-sm text-ink-muted whitespace-nowrap">Generated {{ company.generated_at }} &middot; {{ company.fiscal_year }}</span>
+<h1 class="text-4xl font-medium tracking-tight text-ink">{{ company.name }}</h1>
+<p class="mt-2 mb-8 text-sm text-ink-soft">{{ company.ticker }}, {{ company.sector }}. Based on {{ company.fiscal_year }} accounts, generated {{ company.generated_at }}.</p>
+
+<div class="mb-8">
+  {{ status_banner(company) }}
 </div>
-<span class="inline-block mt-1 mb-6 px-2.5 py-1 rounded-md border border-accent/40 text-accent text-xs font-medium">
-  {{ company.sector }}
-</span>
 
 <!-- Business Overview Section -->
 <section class="mb-8">
-  <span class="eyebrow">Business Overview</span>
-  <p class="text-ink-soft leading-relaxed mt-2 text-sm">{{ company.business_overview }}</p>
+  <span class="label">What the company does</span>
+  <p class="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft">{{ company.business_overview }}</p>
 </section>
 
 <!-- Main Grid: Summary Scores -->
 <div class="grid grid-cols-1 md:grid-cols-[1fr_320px] gap-4 mb-6">
   <div class="panel p-5">
-    <span class="eyebrow">Rule-Based Scores</span>
+    <span class="label">Six accounting tests</span>
     <div class="mt-3">{{ score_table(company.rule_based) }}</div>
   </div>
   <div class="panel p-5">
-    <span class="eyebrow">Trained ML Model</span>
-    <p class="text-sm text-ink-muted mt-4">Distress probability</p>
-    <p class="text-3xl font-semibold text-ink mt-1">{{ company.trained_model.distress_probability }}%</p>
+    <span class="label">Bankruptcy model</span>
+    <p class="text-sm text-ink-muted mt-4">Chance of bankruptcy</p>
+    <p class="text-3xl font-medium text-ink mt-1">{{ company.trained_model.distress_probability }}%</p>
     <p class="text-sm text-ink-muted mt-5">Model confidence</p>
-    <p class="text-ink font-medium mt-1">{{ company.trained_model.model_confidence }}% &mdash; {{ company.trained_model.confidence_label }}</p>
+    <p class="text-ink font-medium mt-1">{{ company.trained_model.model_confidence }}% <span class="font-normal text-ink-muted">{{ company.trained_model.confidence_label|lower }}</span></p>
   </div>
-</div>
-
-<!-- Status Banner Section -->
-<div class="mb-6">
-  {{ status_banner(company.agreement) }}
 </div>
 
 <!-- AI Brief Section -->
 {% if company.llm_report_paragraphs %}
-<section class="mb-8 panel p-6 relative overflow-hidden">
-  <div class="absolute right-0 top-0 w-24 h-24 bg-accent/5 rounded-full blur-xl pointer-events-none"></div>
-  <span class="eyebrow text-accent font-semibold">Mistral AI Financial Assessment</span>
+<section class="mb-8 panel p-6">
+  <span class="label">Assessment written by Mistral AI</span>
   <div class="mt-4 space-y-4 text-sm text-ink-soft leading-relaxed font-sans">
     {% for p in company.llm_report_paragraphs %}
     <p>{{ p }}</p>
@@ -63,17 +54,17 @@
 {% elif company.risk_factors %}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
   <div class="panel p-5">
-    <span class="eyebrow">Valuation Standing</span>
+    <span class="label">Valuation</span>
     <p class="text-sm text-ink-soft leading-relaxed mt-2">{{ company.valuation_standing }}</p>
   </div>
   <div class="panel p-5">
-    <span class="eyebrow">Key Risk Factors</span>
+    <span class="label">Main risks</span>
     <div class="mt-2">{{ risk_factors(company.risk_factors) }}</div>
   </div>
 </div>
 
 <div class="panel p-5 mb-8">
-  <span class="eyebrow">Overall Conclusion</span>
+  <span class="label">Conclusion</span>
   <p class="text-sm text-ink-soft leading-relaxed mt-2">{{ company.conclusion }}</p>
 </div>
 {% endif %}
@@ -81,26 +72,26 @@
 <!-- Detailed Calculations Section -->
 {% set raw_details = company.get('raw_details') or {} %}
 <section class="mb-8">
-  <span class="eyebrow">Detailed Calculators & Breakdowns</span>
+  <span class="label">How each score was worked out</span>
   <div class="panel overflow-hidden mt-3">
     <!-- Tabs Header -->
     <div class="flex border-b border-border bg-panel-2/50 text-sm overflow-x-auto scrollbar-none">
-      <button onclick="switchTab('dupont')" id="tab-btn-dupont" class="tab-btn px-5 py-3.5 border-b-2 border-accent text-ink hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('dupont')" id="tab-btn-dupont" class="tab-btn px-5 py-3 border-b-2 border-ink text-ink hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         DuPont ROE
       </button>
-      <button onclick="switchTab('cash')" id="tab-btn-cash" class="tab-btn px-5 py-3.5 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('cash')" id="tab-btn-cash" class="tab-btn px-5 py-3 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         Cash Quality
       </button>
-      <button onclick="switchTab('roic')" id="tab-btn-roic" class="tab-btn px-5 py-3.5 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('roic')" id="tab-btn-roic" class="tab-btn px-5 py-3 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         ROIC vs. WACC
       </button>
-      <button onclick="switchTab('piotroski')" id="tab-btn-piotroski" class="tab-btn px-5 py-3.5 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('piotroski')" id="tab-btn-piotroski" class="tab-btn px-5 py-3 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         Piotroski F-Score
       </button>
-      <button onclick="switchTab('altman')" id="tab-btn-altman" class="tab-btn px-5 py-3.5 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('altman')" id="tab-btn-altman" class="tab-btn px-5 py-3 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         Altman Z-Score
       </button>
-      <button onclick="switchTab('beneish')" id="tab-btn-beneish" class="tab-btn px-5 py-3.5 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer focus:outline-none transition-all font-medium whitespace-nowrap">
+      <button onclick="switchTab('beneish')" id="tab-btn-beneish" class="tab-btn px-5 py-3 border-b-2 border-transparent text-ink-soft hover:text-ink cursor-pointer transition-colors font-medium whitespace-nowrap">
         Beneish M-Score
       </button>
     </div>
@@ -133,7 +124,7 @@
   function switchTab(tabId) {
     document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
     document.querySelectorAll('.tab-btn').forEach(el => {
-      el.classList.remove('border-accent', 'text-ink');
+      el.classList.remove('border-ink', 'text-ink');
       el.classList.add('border-transparent', 'text-ink-soft');
     });
     
@@ -143,7 +134,7 @@
     const activeBtn = document.getElementById('tab-btn-' + tabId);
     if (activeBtn) {
       activeBtn.classList.remove('border-transparent', 'text-ink-soft');
-      activeBtn.classList.add('border-accent', 'text-ink');
+      activeBtn.classList.add('border-ink', 'text-ink');
     }
   }
 </script>

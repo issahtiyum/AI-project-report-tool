@@ -5,36 +5,36 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">Altman Z-Score Solvency Screening</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Ability to pay debts</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ classification }}
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">Score Value</span>
-      <p class="text-3xl font-extrabold text-accent mt-0.5">
+      <span class="label">Z-Score</span>
+      <p class="text-3xl font-medium text-ink mt-1">
         {{ "%.2f"|format(z_val) if z_val is not none else 'N/A' }}
       </p>
     </div>
   </div>
 
-  <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold py-2">
-    <div class="rounded-md p-2.5 {% if 'Distress' in classification %}bg-red-950/40 border border-red-800 text-red-400{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
-      <p>Distress Zone</p>
-      <p class="mt-0.5 text-xxs font-normal">&lt; 1.81</p>
+  <div class="grid grid-cols-3 gap-2 text-center text-xs font-medium py-2">
+    <div class="rounded-md p-2 {% if 'Distress' in classification %}bg-negative-bg border border-negative-border text-negative{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
+      <p>Distress zone</p>
+      <p class="mt-1 text-xs font-normal">&lt; 1.81</p>
     </div>
-    <div class="rounded-md p-2.5 {% if 'Grey' in classification %}bg-amber-950/40 border border-amber-800 text-amber-400{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
-      <p>Grey Zone</p>
-      <p class="mt-0.5 text-xxs font-normal">1.81 – 2.99</p>
+    <div class="rounded-md p-2 {% if 'Grey' in classification %}bg-diverge-bg border border-diverge-border text-diverge{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
+      <p>Grey zone</p>
+      <p class="mt-1 text-xs font-normal">1.81 – 2.99</p>
     </div>
-    <div class="rounded-md p-2.5 {% if 'Safe' in classification %}bg-emerald-950/40 border border-emerald-800 text-emerald-400{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
-      <p>Safe Zone</p>
-      <p class="mt-0.5 text-xxs font-normal">&gt; 2.99</p>
+    <div class="rounded-md p-2 {% if 'Safe' in classification %}bg-agree-bg border border-agree-border text-agree{% else %}bg-panel-2 border border-border text-ink-muted{% endif %}">
+      <p>Safe zone</p>
+      <p class="mt-1 text-xs font-normal">&gt; 2.99</p>
     </div>
   </div>
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft">
-    <p class="font-medium text-ink mb-1">Data Quality & Alignment</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_altman.data_note | default('Complete data was available for analysis year.') }}</p>
   </div>
 </div>
@@ -47,14 +47,14 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">Financial Strength Rating</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Financial strength</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ raw_piotroski.classification | default('N/A') }}
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">F-Score</span>
-      <p class="text-3xl font-extrabold text-accent mt-0.5">
+      <span class="label">F-Score</span>
+      <p class="text-3xl font-medium text-ink mt-1">
         {{ score_val }} <span class="text-lg font-normal text-ink-muted">/ 9</span>
       </p>
     </div>
@@ -62,30 +62,28 @@
 
   <div class="divide-y divide-border">
     {% set labels = {
-      'positive_net_income': 'Positive Net Income (Profitability)',
-      'positive_operating_cash_flow': 'Positive Cash Flow from Operations',
-      'improving_roa': 'Improving Return on Assets (ROA)',
-      'cash_flow_greater_than_net_income': 'Operating Cash Flow > Net Income (Accrual Quality)',
-      'lower_leverage': 'Lower Leverage (Long-Term Debt Ratio)',
-      'improving_current_ratio': 'Improving Current Ratio (Liquidity)',
-      'no_new_shares': 'No New Shares Issued (Non-Dilution)',
-      'improving_gross_margin': 'Improving Gross Margin (Profit Margin)',
-      'improving_asset_turnover': 'Improving Asset Turnover (Efficiency)'
+      'positive_net_income': 'Made a profit',
+      'positive_operating_cash_flow': 'Operations brought in cash',
+      'improving_roa': 'Return on assets improved',
+      'cash_flow_greater_than_net_income': 'Operating cash flow above net income',
+      'lower_leverage': 'Long-term debt ratio fell',
+      'improving_current_ratio': 'Current ratio improved',
+      'no_new_shares': 'No new shares issued',
+      'improving_gross_margin': 'Gross margin improved',
+      'improving_asset_turnover': 'Asset turnover improved'
     } %}
     
     {% for key, label in labels.items() %}
     {% set passed = (raw_piotroski.signals[key] | default(0) == 1) if raw_piotroski.signals is defined else false %}
-    <div class="flex items-center justify-between py-2 text-sm">
-      <span class="{% if passed %}text-ink{% else %}text-ink-muted line-through{% endif %}">{{ label }}</span>
-      <span class="flex items-center justify-center w-5 h-5 rounded-full {% if passed %}bg-emerald-950 text-emerald-400 border border-emerald-800{% else %}bg-red-950 text-red-400 border border-red-800{% endif %} font-mono text-xs font-bold">
-        {% if passed %}✓{% else %}✗{% endif %}
-      </span>
+    <div class="flex items-center justify-between gap-4 py-3 text-sm">
+      <span class="text-ink">{{ label }}</span>
+      <span class="flag" data-flag="{{ 'good' if passed else 'warn' }}">{{ "Pass" if passed else "Fail" }}</span>
     </div>
     {% endfor %}
   </div>
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft mt-2">
-    <p class="font-medium text-ink mb-1">Piotroski Alignment Note</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft mt-2">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_piotroski.data_note | default('Calculated relative to prior year statements.') }}</p>
   </div>
 </div>
@@ -97,14 +95,14 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">DuPont ROE Decomposition</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Return for shareholders</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ raw_dupont.classification | default('Return Analysis') }}
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">Return on Equity (ROE)</span>
-      <p class="text-3xl font-extrabold text-accent mt-0.5">
+      <span class="label">Return on equity (ROE)</span>
+      <p class="text-3xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_dupont.roe * 100) if raw_dupont.roe is defined and raw_dupont.roe is not none else 'N/A' }}
       </p>
     </div>
@@ -113,56 +111,56 @@
   <!-- Primary Return Driver Badge -->
   <div class="p-3 rounded-lg border flex items-center justify-between text-xs
     {% if raw_dupont.primary_driver == 'Operational-Driven' %}
-      bg-emerald-950/30 border-emerald-800 text-emerald-300
+      bg-agree-bg border-agree-border text-agree
     {% elif raw_dupont.primary_driver == 'Leverage-Driven' %}
-      bg-amber-950/30 border-amber-800 text-amber-300
+      bg-diverge-bg border-diverge-border text-diverge
     {% else %}
       bg-panel-2 border-border text-ink-soft
     {% endif %}">
-    <span class="font-semibold">Primary Return Driver:</span>
-    <span class="font-mono uppercase tracking-wider font-bold">{{ raw_dupont.primary_driver | default('Balanced') }}</span>
+    <span class="font-medium">Main driver of the return</span>
+    <span class="font-medium">{{ raw_dupont.primary_driver | default('Balanced') }}</span>
   </div>
 
   <!-- 3 Factors Grid -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">1. Net Profit Margin</span>
-      <p class="text-xl font-bold text-ink mt-1">
+      <span class="label text-xs">Net profit margin</span>
+      <p class="text-xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_dupont.profit_margin * 100) if raw_dupont.profit_margin is defined and raw_dupont.profit_margin is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">Net Income / Revenue</p>
+      <p class="text-xs text-ink-muted mt-1">Net Income / Revenue</p>
     </div>
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">2. Asset Turnover</span>
-      <p class="text-xl font-bold text-ink mt-1">
+      <span class="label text-xs">Asset turnover</span>
+      <p class="text-xl font-medium text-ink mt-1">
         {{ "%.2fx"|format(raw_dupont.asset_turnover) if raw_dupont.asset_turnover is defined and raw_dupont.asset_turnover is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">Revenue / Total Assets</p>
+      <p class="text-xs text-ink-muted mt-1">Revenue / Total Assets</p>
     </div>
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">3. Equity Multiplier</span>
-      <p class="text-xl font-bold text-ink mt-1">
+      <span class="label text-xs">Equity multiplier</span>
+      <p class="text-xl font-medium text-ink mt-1">
         {{ "%.2fx"|format(raw_dupont.equity_multiplier) if raw_dupont.equity_multiplier is defined and raw_dupont.equity_multiplier is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">Total Assets / Total Equity</p>
+      <p class="text-xs text-ink-muted mt-1">Total Assets / Total Equity</p>
     </div>
   </div>
 
   <!-- Prior Year Trend -->
   {% if raw_dupont.trend and raw_dupont.trend.previous_roe is defined and raw_dupont.trend.previous_roe is not none %}
-  <div class="bg-panel-2 border border-border p-3.5 rounded-lg text-xs space-y-1">
-    <p class="font-medium text-ink">Prior Year Comparison (FY{{ raw_dupont.trend.previous_year }})</p>
+  <div class="bg-panel-2 border border-border p-4 rounded-lg text-xs space-y-1">
+    <p class="font-medium text-ink">Compared with the year before (FY{{ raw_dupont.trend.previous_year }})</p>
     <div class="flex items-center justify-between text-ink-soft pt-1">
-      <span>Prior ROE: {{ "%.1f%%"|format(raw_dupont.trend.previous_roe * 100) }}</span>
-      <span class="font-semibold {% if raw_dupont.trend.roe_change >= 0 %}text-emerald-400{% else %}text-amber-400{% endif %}">
-        ROE Change: {{ "%+.1f%%"|format(raw_dupont.trend.roe_change * 100) if raw_dupont.trend.roe_change is not none else 'N/A' }}
+      <span>ROE that year: {{ "%.1f%%"|format(raw_dupont.trend.previous_roe * 100) }}</span>
+      <span class="font-medium {% if raw_dupont.trend.roe_change >= 0 %}text-agree{% else %}text-diverge{% endif %}">
+        Change: {{ "%+.1f%%"|format(raw_dupont.trend.roe_change * 100) if raw_dupont.trend.roe_change is not none else 'N/A' }}
       </span>
     </div>
   </div>
   {% endif %}
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft">
-    <p class="font-medium text-ink mb-1">DuPont Analysis Note</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_dupont.data_note | default('3-factor return on equity decomposition.') }}</p>
   </div>
 </div>
@@ -174,19 +172,15 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">Cash Conversion & Quality</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Cash quality</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ raw_cash.overall_cash_quality | default('Standard') }} Cash Profile
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">Free Cash Flow (FCF)</span>
-      <p class="text-2xl font-extrabold text-accent mt-0.5">
-        {% if raw_cash.free_cash_flow is defined and raw_cash.free_cash_flow is not none %}
-          ${{ "{:,.0f}".format(raw_cash.free_cash_flow) }}
-        {% else %}
-          N/A
-        {% endif %}
+      <span class="label">Free cash flow (FCF)</span>
+      <p class="text-2xl font-medium text-ink mt-1">
+        {{ raw_cash.free_cash_flow|dollars }}
       </p>
     </div>
   </div>
@@ -194,38 +188,38 @@
   <!-- Cash Conversion Indicators -->
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">Cash Conversion (OCF / Net Income)</span>
-      <p class="text-xl font-bold text-ink mt-1">
+      <span class="label text-xs">Cash conversion (OCF / net income)</span>
+      <p class="text-xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_cash.cash_conversion_ratio * 100) if raw_cash.cash_conversion_ratio is defined and raw_cash.cash_conversion_ratio is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">&gt; 100% indicates earnings fully backed by cash</p>
+      <p class="text-xs text-ink-muted mt-1">&gt; 100% indicates earnings fully backed by cash</p>
     </div>
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">FCF Conversion (FCF / Net Income)</span>
-      <p class="text-xl font-bold text-ink mt-1">
+      <span class="label text-xs">FCF conversion (FCF / net income)</span>
+      <p class="text-xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_cash.fcf_conversion_ratio * 100) if raw_cash.fcf_conversion_ratio is defined and raw_cash.fcf_conversion_ratio is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">Level: {{ raw_cash.conversion_level | default('N/A') }} &middot; Trend: {{ raw_cash.fcf_trend | default('Stable') }}</p>
+      <p class="text-xs text-ink-muted mt-1">Level: {{ raw_cash.conversion_level | default('N/A') }}, trend: {{ raw_cash.fcf_trend | default('Stable') }}</p>
     </div>
   </div>
 
   <div class="grid grid-cols-2 gap-3 text-xs">
     <div class="p-3 bg-panel-2 border border-border rounded-lg">
-      <span class="text-ink-muted">Operating Cash Flow:</span>
-      <p class="font-bold text-ink text-sm mt-0.5">
-        ${{ "{:,.0f}".format(raw_cash.operating_cash_flow) if raw_cash.operating_cash_flow is defined and raw_cash.operating_cash_flow is not none else 'N/A' }}
+      <span class="text-ink-muted">Operating cash flow (OCF)</span>
+      <p class="font-medium text-ink text-sm mt-1">
+        {{ raw_cash.operating_cash_flow|dollars }}
       </p>
     </div>
     <div class="p-3 bg-panel-2 border border-border rounded-lg">
-      <span class="text-ink-muted">Capital Expenditure (CapEx):</span>
-      <p class="font-bold text-ink text-sm mt-0.5">
-        ${{ "{:,.0f}".format(raw_cash.capital_expenditure) if raw_cash.capital_expenditure is defined and raw_cash.capital_expenditure is not none else 'N/A' }}
+      <span class="text-ink-muted">Capital expenditure</span>
+      <p class="font-medium text-ink text-sm mt-1">
+        {{ raw_cash.capital_expenditure|dollars }}
       </p>
     </div>
   </div>
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft">
-    <p class="font-medium text-ink mb-1">Cash Quality Assessment</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_cash.data_note | default('Analysis of cash flows relative to reported earnings.') }}</p>
   </div>
 </div>
@@ -237,14 +231,14 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">Economic Value Creation (EVA)</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Value created</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ raw_rw.value_creation | default('Value Assessment') }}
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">Economic Spread (ROIC - WACC)</span>
-      <p class="text-3xl font-extrabold {% if raw_rw.economic_spread and raw_rw.economic_spread > 0 %}text-emerald-400{% else %}text-amber-400{% endif %} mt-0.5">
+      <span class="label">Spread (ROIC &minus; WACC)</span>
+      <p class="text-3xl font-medium {% if raw_rw.economic_spread and raw_rw.economic_spread > 0 %}text-agree{% else %}text-diverge{% endif %} mt-1">
         {{ "%+.1f%%"|format(raw_rw.economic_spread * 100) if raw_rw.economic_spread is defined and raw_rw.economic_spread is not none else 'N/A' }}
       </p>
     </div>
@@ -253,34 +247,34 @@
   <!-- Key Spread Rates -->
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">Return on Invested Capital (ROIC)</span>
-      <p class="text-2xl font-bold text-ink mt-1">
+      <span class="label text-xs">Return on invested capital (ROIC)</span>
+      <p class="text-2xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_rw.roic * 100) if raw_rw.roic is defined and raw_rw.roic is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">NOPAT / Operating Invested Capital</p>
+      <p class="text-xs text-ink-muted mt-1">NOPAT / Operating Invested Capital</p>
     </div>
     <div class="p-3 bg-panel border border-border rounded-lg">
-      <span class="eyebrow text-xxs">Cost of Capital (WACC)</span>
-      <p class="text-2xl font-bold text-ink mt-1">
+      <span class="label text-xs">Cost of capital (WACC)</span>
+      <p class="text-2xl font-medium text-ink mt-1">
         {{ "%.1f%%"|format(raw_rw.wacc * 100) if raw_rw.wacc is defined and raw_rw.wacc is not none else 'N/A' }}
       </p>
-      <p class="text-xxs text-ink-muted mt-1">CAPM Ke ({{ "%.1f%%"|format(raw_rw.cost_of_equity * 100) if raw_rw.cost_of_equity else 'N/A' }}) &middot; Beta: {{ "%.2f"|format(raw_rw.beta) if raw_rw.beta else '1.00' }}</p>
+      <p class="text-xs text-ink-muted mt-1">Cost of equity ({{ "%.1f%%"|format(raw_rw.cost_of_equity * 100) if raw_rw.cost_of_equity else 'N/A' }}), beta {{ "%.2f"|format(raw_rw.beta) if raw_rw.beta else '1.00' }}</p>
     </div>
   </div>
 
   <!-- Capital Structure Details -->
-  <div class="bg-panel-2 border border-border p-3.5 rounded-lg text-xs space-y-2">
-    <p class="font-medium text-ink">Capital Structure Breakdown</p>
+  <div class="bg-panel-2 border border-border p-4 rounded-lg text-xs space-y-2">
+    <p class="font-medium text-ink">How the company is funded</p>
     <div class="grid grid-cols-2 gap-2 text-ink-soft">
-      <div>Equity Weight: <span class="font-semibold text-ink">{{ "%.1f%%"|format(raw_rw.equity_weight * 100) if raw_rw.equity_weight else 'N/A' }}</span></div>
-      <div>Debt Weight: <span class="font-semibold text-ink">{{ "%.1f%%"|format(raw_rw.debt_weight * 100) if raw_rw.debt_weight else 'N/A' }}</span></div>
-      <div>Pre-Tax Cost of Debt: <span class="font-semibold text-ink">{{ "%.1f%%"|format(raw_rw.pre_tax_cost_of_debt * 100) if raw_rw.pre_tax_cost_of_debt else 'N/A' }}</span></div>
-      <div>After-Tax Cost of Debt: <span class="font-semibold text-ink">{{ "%.1f%%"|format(raw_rw.after_tax_cost_of_debt * 100) if raw_rw.after_tax_cost_of_debt else 'N/A' }}</span></div>
+      <div>Equity share: <span class="font-medium text-ink">{{ "%.1f%%"|format(raw_rw.equity_weight * 100) if raw_rw.equity_weight else 'N/A' }}</span></div>
+      <div>Debt share: <span class="font-medium text-ink">{{ "%.1f%%"|format(raw_rw.debt_weight * 100) if raw_rw.debt_weight else 'N/A' }}</span></div>
+      <div>Cost of debt before tax: <span class="font-medium text-ink">{{ "%.1f%%"|format(raw_rw.pre_tax_cost_of_debt * 100) if raw_rw.pre_tax_cost_of_debt else 'N/A' }}</span></div>
+      <div>Cost of debt after tax: <span class="font-medium text-ink">{{ "%.1f%%"|format(raw_rw.after_tax_cost_of_debt * 100) if raw_rw.after_tax_cost_of_debt else 'N/A' }}</span></div>
     </div>
   </div>
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft">
-    <p class="font-medium text-ink mb-1">ROIC vs. WACC Methodology Note</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_rw.data_note | default('Invested capital based on total assets net of non-interest liabilities.') }}</p>
   </div>
 </div>
@@ -293,22 +287,22 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between border-b border-border pb-3">
     <div>
-      <span class="eyebrow">Earnings Quality Interpretation</span>
-      <h3 class="text-xl font-bold text-ink mt-1">
+      <span class="label">Signs of manipulation</span>
+      <h3 class="text-xl font-medium text-ink mt-1">
         {{ raw_beneish.interpretation | default('N/A') }}
       </h3>
     </div>
     <div class="text-right">
-      <span class="eyebrow">M-Score</span>
-      <p class="text-3xl font-extrabold text-accent mt-0.5">
+      <span class="label">M-Score</span>
+      <p class="text-3xl font-medium text-ink mt-1">
         {{ "%.2f"|format(m_val) if m_val is not none else 'N/A' }}
       </p>
     </div>
   </div>
 
   <div class="bg-panel-2 border border-border p-3 rounded-lg flex items-center justify-between text-xs">
-    <span class="text-ink-soft">Risk Threshold:</span>
-    <span class="font-semibold text-ink">&gt; -1.78 suggests potential manipulation</span>
+    <span class="text-ink-soft">Warning level</span>
+    <span class="font-medium text-ink">&gt; -1.78 suggests potential manipulation</span>
   </div>
 
   <div class="grid grid-cols-2 gap-3 mt-2">
@@ -327,18 +321,18 @@
     {% for key, name, rule, value in items %}
     <div class="p-3 bg-panel border border-border rounded-lg flex flex-col justify-between">
       <div>
-        <span class="eyebrow text-xxs font-semibold">{{ key }} — {{ name }}</span>
-        <p class="text-xxs text-ink-muted mt-0.5">{{ rule }}</p>
+        <span class="label text-xs font-medium">{{ name }} ({{ key }})</span>
+        <p class="text-xs text-ink-muted mt-1">{{ rule }}</p>
       </div>
-      <p class="text-lg font-bold text-ink mt-2">
+      <p class="text-lg font-medium text-ink mt-2">
         {{ "%.3f"|format(value) if value is defined and value is not none else 'N/A' }}
       </p>
     </div>
     {% endfor %}
   </div>
 
-  <div class="text-sm bg-panel-2 border border-border p-3.5 rounded-lg text-ink-soft">
-    <p class="font-medium text-ink mb-1">Beneish Model Reference</p>
+  <div class="text-sm bg-panel-2 border border-border p-4 rounded-lg text-ink-soft">
+    <p class="font-medium text-ink mb-1">About the data</p>
     <p class="leading-relaxed">{{ raw_beneish.data_note | default('Analysis of year-over-year balance sheet accruals.') }}</p>
   </div>
 </div>
